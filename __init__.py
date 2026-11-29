@@ -34,6 +34,9 @@ SCHEDULES = {
 }
 
 
+MAX_PIXELS = int(832 * 480 * 1.25)  # ~0.5 MP; larger requests are scaled down to this area (same aspect)
+
+
 def _snap_frames(n):
     """VAE temporal stride is 4, so valid pixel-frame counts are 4k+1 (the model card uses 16*seconds+1)."""
     return max(5, int(round((int(n) - 1) / 4)) * 4 + 1)
@@ -69,8 +72,13 @@ class SanaLongLiveTextToVideo:
                 "LongSanaVideoPipeline is not in this diffusers build. It exists only in huggingface/diffusers PR #12723 "
                 "(lawrence-cj/diffusers, branch feat/longsana); pip-install that commit. Original error: %s" % e)
 
-        w = (width or 832) // 32 * 32
-        h = (height or 480) // 32 * 32
+        print(f"SanaLongLive: requested size {width}x{height}, frames {num_frames}, steps {denoise_steps}", flush=True)
+        w, h = (width or 832), (height or 480)
+        if w * h > MAX_PIXELS:  # keep 480p-class cost whatever default size the caller sends
+            s = (MAX_PIXELS / (w * h)) ** 0.5
+            w, h = w * s, h * s
+        w = max(256, int(round(w / 32)) * 32)
+        h = max(256, int(round(h / 32)) * 32)
         frames = _snap_frames(num_frames)
         steps = min(4, max(2, int(denoise_steps)))
         root = os.path.join(folder_paths.models_dir, REPO_DIR)
@@ -93,6 +101,9 @@ class SanaLongLiveTextToVideo:
                     negative_prompt="",
                     height=h, width=w, frames=frames,
                     guidance_scale=1.0,           # distilled: no CFG
+                    # The PR's 480p aspect-ratio bin has 624x624 etc. (not multiples of 32) which its own check_inputs
+                    # then rejects, so bin ourselves: we snap to /32 above.
+                    use_resolution_binning=False,
                     timesteps=SCHEDULES[steps],
                     generator=torch.Generator(device="cuda").manual_seed(int(seed)),
                     output_type="np",
