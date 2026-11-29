@@ -13,8 +13,8 @@ KV cache, text-to-video, t2v, minute-long video, real-time video generation, Gem
 
 ## Status
 
-Tested end to end on Graydient (RTX 5090, 2026-11-29): 5 s (81 frames) at 832x480 in 23 s, 10 s (161 frames) in 41 s of ComfyUI run
-time, coherent subject and motion across the whole clip.
+Tested end to end on Graydient (RTX 5090, 2026-11-29): 5 s (81 frames) at 832x480 in 23 s, 10 s (161 frames) in 41 s, and 15 s (241 frames,
+RTX 4090) in 86 s of ComfyUI run time, with a coherent subject and motion across the whole clip. 15 s is the tested maximum; longer is untested.
 
 ## Node
 
