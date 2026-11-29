@@ -11,6 +11,11 @@ diffusers `LongSanaVideoPipeline` in a single node.
 Keywords: ComfyUI, SANA-Video, Sana Video, LongSANA, LongSana, LongLive, NVlabs Sana, block linear attention, constant-memory
 KV cache, text-to-video, t2v, minute-long video, real-time video generation, Gemma2 text encoder, Wan VAE, diffusers.
 
+## Status
+
+Tested end to end on Graydient (RTX 5090, 2026-11-29): 5 s (81 frames) at 832x480 in 23 s, 10 s (161 frames) in 41 s of ComfyUI run
+time, coherent subject and motion across the whole clip.
+
 ## Node
 
 `SANA-Video LongLive Text to Video (2B 480p)` (`SanaLongLiveTextToVideo`, category `SANA-Video`) returns an `IMAGE` batch.
@@ -19,7 +24,7 @@ KV cache, text-to-video, t2v, minute-long video, real-time video generation, Gem
 |---|---|
 | `prompt` | Detailed caption: subject, action, setting, light, camera. English or Chinese. |
 | `seed` | Random seed. |
-| `width` / `height` | Pixels, snapped to a multiple of 32. `0` = 832x480. The model is trained at 480p. |
+| `width` / `height` | Pixels, snapped to a multiple of 32. `0` (or exactly 512x512) = 832x480, the trained 480p size. Areas above ~0.5 MP are scaled down. |
 | `num_frames` | Snapped to 4k+1. The model card uses `16 x seconds + 1` (81 = 5 s, 161 = 10 s, 961 = 60 s) at 16 fps. |
 | `denoise_steps` | 4 (default, NVIDIA's schedule `[1000, 960, 889, 727, 0]` per chunk), or 3 / 2 for faster, softer output. |
 
