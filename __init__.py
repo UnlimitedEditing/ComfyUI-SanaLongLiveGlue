@@ -74,6 +74,8 @@ class SanaLongLiveTextToVideo:
 
         print(f"SanaLongLive: requested size {width}x{height}, frames {num_frames}, steps {denoise_steps}", flush=True)
         w, h = (width or 832), (height or 480)
+        if (w, h) == (512, 512):  # Graydient sends its default 512x512 when the user gave no /size: use the trained 832x480
+            w, h = 832, 480
         if w * h > MAX_PIXELS:  # keep 480p-class cost whatever default size the caller sends
             s = (MAX_PIXELS / (w * h)) ** 0.5
             w, h = w * s, h * s
